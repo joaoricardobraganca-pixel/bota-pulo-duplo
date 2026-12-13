@@ -5,6 +5,7 @@ import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.sound.sampled.AudioFormat;
@@ -86,12 +87,40 @@ abstract class PcmSource {
             Bitstream stream = openStream(path);
             try {
                 Header header = stream.readFrame();
-                return header == null ? 0 : header.total_ms((int) Math.min(audioBytes, Integer.MAX_VALUE)) / 1000.0D;
+                if (header == null) {
+                    return 0;
+                }
+                int frames = declaredFrames(path);
+                if (frames > 0) {
+                    int samplesPerFrame = header.version() == Header.MPEG1 ? 1152 : 576;
+                    return frames * (double) samplesPerFrame / header.frequency();
+                }
+                return header.total_ms((int) Math.min(audioBytes, Integer.MAX_VALUE)) / 1000.0D;
             } catch (BitstreamException e) {
                 return 0;
             } finally {
                 closeQuietly(stream);
             }
+        }
+
+        /**
+         * Total de quadros que os codificadores gravam no primeiro quadro (blocos Xing, Info ou VBRI), ou 0.
+         * O JLayer erra a duração de arquivos com taxa variável, por isso a leitura é feita aqui.
+         */
+        private static int declaredFrames(Path path) throws IOException {
+            byte[] start;
+            try (InputStream in = new BufferedInputStream(Files.newInputStream(path))) {
+                in.skipNBytes(Math.min(TagReader.id3v2Size(path), Files.size(path)));
+                start = in.readNBytes(512);
+            }
+            String text = new String(start, StandardCharsets.ISO_8859_1);
+            ByteBuffer data = ByteBuffer.wrap(start);
+            int xing = Math.max(text.indexOf("Xing"), text.indexOf("Info"));
+            if (xing >= 0 && xing + 12 <= start.length && (data.getInt(xing + 4) & 1) != 0) {
+                return data.getInt(xing + 8);
+            }
+            int vbri = text.indexOf("VBRI");
+            return vbri >= 0 && vbri + 18 <= start.length ? data.getInt(vbri + 14) : 0;
         }
 
         @Override
