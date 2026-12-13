@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:feather" },
+    "B": { "item": "minecraft:iron_boots" }
+  },
+  "result": {
+    "item": "pulo_duplo:double_jump_boots"
+  }
+}
