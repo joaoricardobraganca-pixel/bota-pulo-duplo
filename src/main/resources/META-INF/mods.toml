@@ -6,7 +6,8 @@ license="All Rights Reserved"
 modId="pulo_duplo"
 version="${file.jarVersion}"
 displayName="Bota de Pulo Duplo"
-description='''Uma bota de ferro com asas que permite pular de novo no ar.'''
+credits="JLayer (JavaZoom, LGPL)"
+description='''Bota de pulo duplo, flecha de ouro arremessável e um MP3 que toca as músicas da pasta Music.'''
 
 [[dependencies.pulo_duplo]]
     modId="forge"

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "minecraft:arrow" },
+    { "item": "minecraft:gold_nugget" }
+  ],
+  "result": {
+    "item": "pulo_duplo:golden_arrow"
+  }
+}

@@ -1,9 +1,10 @@
 plugins {
     id 'java'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'com.gradleup.shadow' version '8.3.11'
 }
 
-version = '1.0.0'
+version = '1.1.0'
 group = 'io.github.puloduplo'
 
 base {
@@ -27,16 +28,47 @@ minecraft {
     }
 }
 
+repositories {
+    mavenCentral()
+}
+
+configurations {
+    // Bibliotecas copiadas para dentro do .jar do mod.
+    bundled
+    implementation.extendsFrom bundled
+}
+
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+
+    // Leitor de MP3 (LGPL). A dependência de teste que ele declara não é necessária.
+    bundled('javazoom:jlayer:1.0.1') {
+        transitive = false
+    }
 }
 
 tasks.named('jar', Jar).configure {
+    archiveClassifier = 'slim' // sem o leitor de MP3; não é o arquivo para jogar
     manifest {
         // O mods.toml lê a versão do mod daqui (${file.jarVersion}).
         attributes(['Implementation-Version': project.version])
     }
-    finalizedBy 'reobfJar'
+}
+
+tasks.named('shadowJar').configure {
+    archiveClassifier = ''
+    configurations = [project.configurations.bundled]
+    // Renomeia o pacote para não conflitar com outro mod que traga a mesma biblioteca.
+    relocate 'javazoom', 'io.github.puloduplo.lib.javazoom'
+    finalizedBy 'reobfShadowJar'
+}
+
+reobf {
+    shadowJar {}
+}
+
+tasks.named('assemble').configure {
+    dependsOn 'shadowJar'
 }
 
 tasks.withType(JavaCompile).configureEach {
