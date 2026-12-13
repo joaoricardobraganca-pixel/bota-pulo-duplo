@@ -45,6 +45,17 @@ dependencies {
     bundled('javazoom:jlayer:1.0.1') {
         transitive = false
     }
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat 'full'
+    }
 }
 
 tasks.named('jar', Jar).configure {

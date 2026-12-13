@@ -26,6 +26,17 @@ jobs:
       - name: Compilar
         run: gradle build --no-daemon --stacktrace
 
+      - name: Conferir o conteúdo do .jar
+        run: |
+          jar=$(ls build/libs/*.jar | grep -v slim)
+          unzip -l "$jar" > conteudo.txt
+          grep -q ' io/github/puloduplo/lib/javazoom/jl/decoder/Decoder.class' conteudo.txt
+          grep -q ' io/github/puloduplo/lib/javazoom/jl/decoder/sfd.ser' conteudo.txt
+          ! grep -q ' javazoom/' conteudo.txt
+          # Os nomes do Minecraft precisam ter sido convertidos para os que o Forge usa no jogo.
+          unzip -o -q "$jar" -d conferir
+          javap -p -cp conferir io.github.puloduplo.Mp3Item | grep -q 'm_7203_'
+
       - name: Guardar o .jar
         uses: actions/upload-artifact@v7
         with:
